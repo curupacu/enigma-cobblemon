@@ -171,7 +171,7 @@ function nav(){
   const items=salas.map((s,i)=>{
     const ok=st.ok.includes(i),lk=!open(i);
     return `<button type="button" data-i="${i}" class="${ok?'ok':''} ${lk?'lock':''}" aria-current="${st.sel===i}" ${lk?'aria-disabled="true"':''}>
-      <span class="n">${s.sala}</span><span class="t">${lk?'Bloqueada':s.nome}</span><span class="s">${ok?'✔':lk?'🔒':''}</span></button>`}).join('');
+      <span class="n">${lk?'???':s.sala}</span><span class="t">${lk?'Bloqueada':s.nome}</span><span class="s">${ok?'✔':lk?'🔒':''}</span></button>`}).join('');
   const p=`<button type="button" data-i="p" class="${done()?'ok':'lock'}" aria-current="${st.sel==='p'}"><span class="n">★</span><span class="t">${done()?'Prêmio':'Bloqueado'}</span><span class="s">${done()?'✔':'🔒'}</span></button>`;
   $('nav').innerHTML=items+p;
 }
