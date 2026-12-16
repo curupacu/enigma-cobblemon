@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokédex do enigma</title>
+<meta name="claude:search" content="Página de apoio para um enigma de Minecraft com Cobblemon: o jogador digita o Pokémon que encontrou em cada sala e a página diz se está certo, libera a próxima sala e dá dicas aos poucos. Visual de Pokédex vermelha com tela escura e salas numeradas como na Pokédex. Parecido com um caderno de pistas de escape room.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#d62839,#a51d2c);--red2:light-dark(#b01e2e,#7d1522);--bg:light-dark(#f4efe6,#16100f);--scr:#13201c;--scr2:#1b2d27;--glow:#7cf5b0;--y:#ffd23f;--ink:light-dark(#1c1414,#f3ece6);--mut:light-dark(#6b5a55,#b9aaa3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:Silkscreen,monospace;font-weight:700;line-height:1.05;margin:0}
+header{background:var(--red);color:#fff;padding:22px max(4vw,16px) 26px;border-bottom:8px solid var(--red2)}
+.top{max-width:1100px;margin:auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.lens{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#bdf3ff,#2aa7d6 45%,#0b5d83);border:5px solid #fff;box-shadow:0 0 0 3px #7a1220;flex:none}
+.dots{display:flex;gap:8px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #7a1220}
+.dots i:nth-child(1){background:#ff5a5a}.dots i:nth-child(2){background:var(--y)}.dots i:nth-child(3){background:#5ee07d}
+header h1{font-size:clamp(28px,5vw,46px);flex:1 1 260px}
+header p{margin:4px 0 0;opacity:.92;font-size:15px}
+.stats{max-width:1100px;margin:18px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats div{background:var(--red2);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font:700 24px Silkscreen,monospace}.stats span{font-size:13px;opacity:.9}
+main{max-width:1100px;margin:auto;padding:26px max(4vw,16px) 60px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px}
+nav{display:flex;flex-direction:column;gap:8px}
+nav button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:light-dark(#fff,#241b19);border:2px solid transparent;min-height:44px}
+nav button:focus-visible{outline:3px solid var(--y)}
+nav button[aria-current=true]{border-color:var(--red)}
+nav button.lock{opacity:.45;cursor:not-allowed}
+nav .n{font:700 15px Silkscreen,monospace;color:var(--red);width:42px}
+nav .t{flex:1;font-size:15px}
+nav .s{font-size:13px;color:var(--mut)}
+nav .ok .s{color:#1e9e57}
+.dex{background:var(--red);border-radius:18px;padding:16px;box-shadow:0 10px 0 var(--red2)}
+.scr{background:var(--scr);color:#e8fff2;border-radius:12px;padding:clamp(18px,3vw,30px);border:6px solid #0b1311;min-height:420px;background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.025) 3px 4px)}
+.num{font:700 clamp(54px,10vw,96px)/1 Silkscreen,monospace;color:var(--glow);text-shadow:0 0 18px rgba(124,245,176,.35)}
+.scr h2{font-size:clamp(24px,4vw,34px);margin:8px 0 4px;color:#fff}
+.lore{color:#b9d8c9;max-width:62ch}
+form{display:flex;gap:10px;margin:22px 0 6px;flex-wrap:wrap}
+input{flex:1 1 220px;font:16px Rubik,sans-serif;padding:12px 14px;border-radius:10px;border:2px solid #355a4c;background:#0d1714;color:#fff;min-height:48px}
+input:focus{outline:3px solid var(--glow);border-color:transparent}
+.btn{font:700 15px Silkscreen,monospace;padding:12px 18px;border-radius:10px;border:0;cursor:pointer;min-height:48px;background:var(--y);color:#2a1d00}
+.btn:focus-visible{outline:3px solid #fff}
+.btn.ghost{background:transparent;color:var(--glow);border:2px solid #2f5a49}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.msg{min-height:26px;font-weight:500}
+.msg.bad{color:#ff8a8a}.msg.good{color:var(--glow)}
+.hints{margin-top:22px;border-top:2px dashed #2f5a49;padding-top:16px}
+.hints h3{font-size:16px;color:var(--y);margin-bottom:10px}
+.hint{background:var(--scr2);border-left:4px solid var(--y);padding:10px 14px;border-radius:6px;margin:8px 0}
+.hint b{color:var(--y);font-family:Silkscreen,monospace;font-weight:400;margin-right:6px}
+.solved{background:#163a2a;border:2px solid #2fa36b;border-radius:10px;padding:14px 16px;margin-top:18px}
+.solved .px{color:var(--glow);font-size:18px}
+.prize{text-align:center;padding:30px 10px}
+.prize .px{font-size:clamp(26px,5vw,40px);color:var(--y)}
+.ball{width:120px;height:120px;margin:0 auto 18px;border-radius:50%;background:linear-gradient(#e33 0 46%,#111 46% 54%,#fafafa 54%);position:relative;border:5px solid #111}
+.ball:after{content:"";position:absolute;inset:38px;border-radius:50%;background:#fafafa;border:6px solid #111}
+@media (prefers-reduced-motion:no-preference){.ball{animation:wob 1.4s ease-in-out infinite}@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}}
+.code{display:inline-block;font:700 22px Silkscreen,monospace;letter-spacing:2px;background:#0d1714;padding:8px 14px;border-radius:8px;color:var(--glow);margin:8px 0}
+footer{max-width:1100px;margin:0 auto 40px;padding:0 max(4vw,16px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+footer button{all:unset;cursor:pointer;text-decoration:underline;min-height:44px;display:flex;align-items:center}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;padding-bottom:6px}nav button{flex:none}nav .t,nav .s{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="lens" aria-hidden="true"></div>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div style="flex:1 1 260px">
+      <h1>Pokédex do enigma</h1>
+      <p>Achou o Pokémon da sala? Digite o nome ou o número dele aqui. Travou? Peça uma dica.</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div><b id="sSolved">0/7</b><span>salas resolvidas</span></div>
+    <div><b id="sHints">0</b><span>dicas usadas</span></div>
+    <div><b id="sTries">0</b><span>tentativas erradas</span></div>
+    <div><b id="sTime">--</b><span>tempo de jogo</span></div>
+  </div>
+</header>
+
+<main>
+  <nav id="nav" aria-label="Salas"></nav>
+  <section class="dex"><div class="scr" id="scr" aria-live="polite"></div></section>
+</main>
+
+<datalist id="pkm"></datalist>
+<footer>
+  <span>As dicas liberam uma de cada vez. Espere um pouco entre elas e tente sozinho antes.</span>
+  <button id="reset" type="button">Recomeçar do zero</button>
+</footer>
+
+<script>
+{
+// ====== CONFIGURAÇÃO ======
+// "r" = resposta codificada (nome invertido em base64) e "d" = número na Pokédex.
+const PREMIO = 'Você completou o enigma! Mostre esta tela para quem criou o desafio e retire seu prêmio.';
+const ESPERA = 60; // segundos entre uma dica e outra
+
+const salas = [
+ {sala:'00', nome:'Os três líderes', r:'bWF6YWthbGE=', d:65,
+  lore:'Uma sala escura, uma porta de ferro que se fecha atrás de você e três funis com o nome de cada líder. Dê a cada um o que é seu.',
+  dicas:['Procure em todos os cantos. Tem coisa escondida dentro dos barris.',
+         'Cada item combina com um líder. Pense no tipo de cada um: água, metal e psíquico.',
+         'Água no funil do Nebu, metal no da Cereja e a ametista no do líder psíquico. A placa fala de um QI acima de 5000: que Pokémon é esse?'],
+  feito:'Seu cérebro supera um supercomputador. Siga para a sala 65.'},
+ {sala:'65', nome:'O espelho', r:'c3RsYXI=', d:280,
+  lore:'Tudo nesta sala tem um reflexo perfeito. Quase tudo.',
+  dicas:['Compare os dois lados da sala, bloco por bloco.',
+         'Alguns blocos não têm par do outro lado. Anote a inicial do nome de cada um.',
+         'Embaralhe as iniciais. Dá o nome de um Pokémon psíquico pequenininho.'],
+  feito:'Siga para a sala 280. Mas cuidado: ela pode estar trancada.'},
+ {sala:'280', nome:'Atrás do quadro', r:'dGVmZnViYm93', d:202,
+  lore:'A porta está trancada. A placa diz que o Leafeon leva ao caminho.',
+  dicas:['Volte para a sala anterior e olhe com atenção para as paredes.',
+         'Quadros nem sempre são parede. Tente atravessar o Leafeon.',
+         'Troque cada número das placas pelo Pokémon que tem aquele número na Pokédex. Eles apontam para quem devolve golpes com Mirror Coat.'],
+  feito:'Siga para a sala 202.'},
+ {sala:'202', nome:'Super efetivo', r:'c3NvcmdhdGVt', d:376,
+  lore:'Um paredão de alavancas, cada uma com um tipo. Só um ataque psíquico bem pensado abre o caminho.',
+  dicas:['Cada alavanca é um tipo. Pense no que um golpe psíquico faz contra cada um.',
+         'Psíquico só é super efetivo contra dois tipos. Esses ficam abaixados.',
+         'Deixe Lutador e Venenoso abaixados, ative o resto e aperte o botão. A colher torta fica entre a mente e o metal: qual Pokémon é psíquico e metal ao mesmo tempo?'],
+  feito:'Siga para a sala 376.'},
+ {sala:'376', nome:'Quem derruba o gigante', r:'aWtmZWxr', d:707,
+  lore:'Oito Pokémon, oito golpes. Só alguns fazem o Metagross tremer.',
+  dicas:['Metagross é Aço e Psíquico. Quais golpes acertam esses dois tipos em cheio?',
+         'Só quatro golpes são super efetivos: um de Terra, um de Fogo, um Fantasma e um Sombrio. Os outros ficam abaixados.',
+         'Ative Garchomp (Earthquake), Gengar (Shadow Ball), Volcarona (Fire Blast) e Lucario (Dark Pulse). Depois leia o papel: quem anda sempre com um chaveiro?'],
+  feito:'Siga para a sala 707.'},
+ {sala:'707', nome:'Três baús, uma verdade', r:'eGlsZWV0cw==', d:208,
+  lore:'Três baús, três placas. Apenas uma placa diz a verdade.',
+  dicas:['Teste cada possibilidade: e se a placa A fosse a verdadeira? Quantas ficariam verdadeiras?',
+         'Só existe um jeito de ter exatamente uma placa verdadeira. A verdade está no baú B.',
+         'Leia os item frames da esquerda para a direita, começando no diamante. Ferro = 1, cobre = 0. Transforme o binário em número.'],
+  feito:'Siga para a sala 208. É a última.'},
+ {sala:'208', nome:'Três metais', r:'ZW51Y2l1cw==', d:245,
+  lore:'Sou o vento do norte e purifico a água. Renasci das cinzas de uma torre queimada. Meu número abre o cofre: três luzes por metal, cobre, ouro e ferro.',
+  dicas:['Descubra quem é o Pokémon da placa e procure o número dele na Pokédex.',
+         'Cada algarismo do número vira três lâmpadas em binário. Acesa = 1, apagada = 0. Ordem: cobre, ouro, ferro.',
+         '245: cobre 010 (apagada, acesa, apagada), ouro 100 (acesa, apagada, apagada), ferro 101 (acesa, apagada, acesa).'],
+  feito:'O cofre abriu. Pegue o Metal Coat e siga para o prêmio.'}
+];
+// ====== FIM DA CONFIGURAÇÃO ======
+
+const KEY='enigma-cobblemon-v1';
+let st={ok:[],h:{},last:{},err:0,ini:null,fim:null,sel:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const ans=i=>atob(salas[i].r).split('').reverse().join('');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const open=i=>i===0||st.ok.includes(i-1);
+const done=()=>st.ok.length===salas.length;
+const $=id=>document.getElementById(id);
+const fmt=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?h+'h'+String(m%60).padStart(2,'0'):m+'min'};
+
+function stats(){
+  $('sSolved').textContent=st.ok.length+'/'+salas.length;
+  $('sHints').textContent=Object.values(st.h).reduce((a,b)=>a+b,0);
+  $('sTries').textContent=st.err;
+  $('sTime').textContent=st.ini?fmt((st.fim||Date.now())-st.ini):'--';
+}
+
+function nav(){
+  const items=salas.map((s,i)=>{
+    const ok=st.ok.includes(i),lk=!open(i);
+    return `<button type="button" data-i="${i}" class="${ok?'ok':''} ${lk?'lock':''}" aria-current="${st.sel===i}" ${lk?'aria-disabled="true"':''}>
+      <span class="n">${s.sala}</span><span class="t">${lk?'Bloqueada':s.nome}</span><span class="s">${ok?'✔':lk?'🔒':''}</span></button>`}).join('');
+  const p=`<button type="button" data-i="p" class="${done()?'ok':'lock'}" aria-current="${st.sel==='p'}"><span class="n">★</span><span class="t">${done()?'Prêmio':'Bloqueado'}</span><span class="s">${done()?'✔':'🔒'}</span></button>`;
+  $('nav').innerHTML=items+p;
+}
+
+function view(){
+  const scr=$('scr');
+  if(st.sel==='p'){
+    scr.innerHTML=`<div class="prize"><div class="ball" aria-hidden="true"></div>
+      <div class="px">Enigma completo!</div>
+      <p class="lore" style="margin:14px auto">${esc(PREMIO)}</p>
+      <div class="code" id="code">${code()}</div>
+      <p class="lore" style="margin:8px auto">Tempo: ${fmt(st.fim-st.ini)} · Dicas: ${$('sHints').textContent} · Erros: ${st.err}<br>Rank: <b style="color:var(--y)">${rank()}</b></p></div>`;
+    return;
+  }
+  const i=st.sel,s=salas[i],ok=st.ok.includes(i),used=st.h[i]||0;
+  const wait=Math.max(0,ESPERA-Math.floor((Date.now()-(st.last[i]||0))/1000));
+  scr.innerHTML=`<div class="num">#${s.sala}</div>
+    <h2>${esc(s.nome)}</h2>
+    <p class="lore">${esc(s.lore)}</p>
+    ${ok?`<div class="solved">${spr(s.d)}<div class="px">✔ ${cap(ans(i))} · nº ${s.d}</div><p style="margin:6px 0 0">${esc(s.feito)}</p></div>`:
+    `<form id="f" autocomplete="off"><label for="resp" class="px" style="width:100%;font-size:14px;color:var(--glow)">Qual Pokémon leva à próxima sala?</label>
+      <input id="resp" list="pkm" placeholder="Comece a digitar o nome ou o número" aria-label="Resposta">
+      <button class="btn" type="submit">Verificar</button></form>
+      <div class="msg" id="msg"></div>`}
+    <div class="hints"><h3>Dicas (${used}/${s.dicas.length})</h3>
+      ${s.dicas.slice(0,used).map((d,k)=>`<div class="hint"><b>${k+1}</b>${esc(d)}</div>`).join('')}
+      ${used<s.dicas.length&&!ok?`<button class="btn ghost" id="hb" type="button" ${wait?'disabled':''}>${wait?'Próxima dica em '+wait+'s':'Pedir dica '+(used+1)}</button>`:''}
+    </div>`;
+  const f=$('f');
+  if(f)f.onsubmit=e=>{e.preventDefault();check(i,$('resp').value)};
+  const hb=$('hb');
+  if(hb)hb.onclick=()=>{st.h[i]=used+1;st.last[i]=Date.now();if(!st.ini)st.ini=Date.now();save();render()};
+}
+
+function check(i,v){
+  const n=norm(v),m=$('msg');
+  if(!n){m.textContent='Digite um nome ou número.';m.className='msg bad';return}
+  if(!st.ini)st.ini=Date.now();
+  if(n===ans(i)||n===String(salas[i].d)||n==='0'+salas[i].d){
+    st.ok.push(i);
+    if(done())st.fim=Date.now();
+    st.sel=done()&&i===salas.length-1?'p':i+1<salas.length?i+1:'p';
+    save();render();
+    if(st.sel!=='p'){const sc=$('scr');sc.insertAdjacentHTML('afterbegin',`<div class="solved" style="margin:0 0 16px"><div class="px">✔ Certo! Era ${cap(ans(i))} (nº ${salas[i].d})</div><p style="margin:6px 0 0">${esc(salas[i].feito)}</p></div>`)}
+  }else{
+    st.err++;save();stats();
+    m.textContent=['Não é esse. Olhe a sala de novo.','Errado. Que tal uma dica?','Ainda não. Confira a grafia do nome.'][st.err%3];
+    m.className='msg bad';
+  }
+}
+
+function rank(){const h=+$('sHints').textContent;return h===0?'Mestre Pokémon':h<=4?'Líder de ginásio':h<=10?'Treinador experiente':'Treinador iniciante'}
+function code(){let x=0;for(const c of String(st.ini)+st.err)x=(x*31+c.charCodeAt(0))>>>0;return 'EN-'+(x%1e6).toString(36).toUpperCase().padStart(4,'0')}
+
+function render(){stats();nav();view()}
+function spr(d){return `<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${d}.png" alt="" width="96" height="96" style="float:right;image-rendering:pixelated" onerror="this.remove()">`}
+
+// Lista com todos os Pokémon (PokeAPI) para autocompletar
+function fill(list){$('pkm').innerHTML=list.map(p=>`<option value="${esc(p[1])}">#${p[0]}</option>`).join('')}
+(async()=>{
+  try{const c=JSON.parse(localStorage.getItem('pkm-list'));if(c&&c.length>900){fill(c);return}}catch(e){}
+  try{
+    const r=await fetch('https://pokeapi.co/api/v2/pokemon-species?limit=2000');
+    const j=await r.json();
+    const list=j.results.map(x=>[+x.url.split('/').slice(-2)[0],x.name.split('-').map(cap).join(' ')]).sort((a,b)=>a[0]-b[0]);
+    fill(list);
+    try{localStorage.setItem('pkm-list',JSON.stringify(list))}catch(e){}
+  }catch(e){}
+})();
+
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('lock'))return;st.sel=b.dataset.i==='p'?'p':+b.dataset.i;save();render()};
+$('reset').onclick=()=>{const b=$('reset');if(b.dataset.c){st={ok:[],h:{},last:{},err:0,ini:null,fim:null,sel:0};save();b.textContent='Recomeçar do zero';delete b.dataset.c;render()}else{b.dataset.c=1;b.textContent='Clique de novo para apagar o progresso'}};
+setInterval(()=>{stats();const hb=$('hb');if(hb&&hb.disabled){const i=st.sel,w=Math.max(0,ESPERA-Math.floor((Date.now()-(st.last[i]||0))/1000));if(w){hb.textContent='Próxima dica em '+w+'s'}else{hb.disabled=false;hb.textContent='Pedir dica '+((st.h[i]||0)+1)}}},1000);
+if(st.sel!=='p'&&!open(st.sel))st.sel=0;
+render();
+}
+</script>
+</body>
+</html>
